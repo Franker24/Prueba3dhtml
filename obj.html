@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cargando Modelos 3D</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #000;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // Escena y Cámara
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(2, 2, 5);
+
+        // Renderizador
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio); // Para que se vea nítido en móviles
+        document.body.appendChild(renderer.domElement);
+
+        // Controles (Mouse)
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; // Hace que el movimiento sea suave
+
+        // Luces (Sin luz, el modelo se verá negro)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1); // Luz general
+        scene.add(ambientLight);
+
+        const topLight = new THREE.DirectionalLight(0xffffff, 2); // Luz tipo sol
+        topLight.position.set(5, 5, 5);
+        scene.add(topLight);
+
+        // CARGAR EL MODELO 3D
+        const loader = new GLTFLoader();
+        const urlModelo = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Duck/glTF-Binary/Duck.glb';
+
+        loader.load(urlModelo, (gltf) => {
+            scene.add(gltf.scene);
+            console.log("¡Modelo cargado con éxito!");
+        },
+            (xhr) => {
+                console.log((xhr.loaded / xhr.total * 100) + '% cargado');
+            },
+            (error) => {
+                console.error('Hubo un error cargando el modelo', error);
+            });
+
+        // Animación
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update(); // Necesario para el damping
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+
+</html>
